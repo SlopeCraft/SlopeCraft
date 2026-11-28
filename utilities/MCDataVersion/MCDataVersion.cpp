@@ -20,6 +20,9 @@ This file is part of SlopeCraft.
     bilibili:https://space.bilibili.com/351429231
 */
 #include <algorithm>
+#include <format>
+
+#include <boost/regex.hpp>
 
 #include "MCDataVersion.h"
 
@@ -46,6 +49,74 @@ std::string MCDataVersion::data_version_to_string(
   std::string_view mcdv = magic_enum::enum_name(v);
 
   return std::string{mcdv};
+}
+std::string MCDataVersion::data_version_to_pretty_string(
+    MCDataVersion::MCDataVersion_t v) noexcept {
+  thread_local const boost::regex pattern_release_candidate{
+    R"(^Java_([0-9_]+)__rc([0-9]+)$)"};
+  thread_local const boost::regex pattern_prerelease{
+    R"(^Java_([0-9_]+)__pre([0-9]+)$)"};
+  thread_local const boost::regex pattern_snapshot_after_version{
+    R"(^Java_([0-9_]+)__snapshot([0-9]+)$)"};
+  thread_local const boost::regex pattern_experimental_snapshot{
+    R"(^Java_([0-9_]+)__exp([0-9]+)$)"};
+  thread_local const boost::regex pattern_formal{R"(^Java_([0-9_]+)$)"};
+  thread_local const boost::regex pattern_snapshot{R"(^Snapshot_([0-9a-z]+)$)"};
+  thread_local const boost::regex pattern_combat_test{
+    R"(^Combat_Test_([0-9a-z]+)$)"};
+
+  const std::string str = data_version_to_string(v);
+  boost::match_results<std::string::const_iterator> match;
+
+  auto replace_underline_with_dot = [](std::string& s) {
+    for (char& c : s) {
+      if (c == '_') c = '.';
+    }
+  };
+
+  if (v == MCDataVersion_t::Java_1_14_3__Combat_Test_) {
+    return "1.14.3 combat test";
+  }
+
+  if (boost::regex_search(str, match, pattern_release_candidate)) {
+    std::string major_version_part = match[1];
+    replace_underline_with_dot(major_version_part);
+    const std::string rc_number = match[2];
+    return std::format("{} rc{}", major_version_part, rc_number);
+  }
+  if (boost::regex_search(str, match, pattern_prerelease)) {
+    std::string major_version_part = match[1];
+    replace_underline_with_dot(major_version_part);
+    const std::string pre_number = match[2];
+    return std::format("{} pre{}", major_version_part, pre_number);
+  }
+  if (boost::regex_search(str, match, pattern_snapshot_after_version)) {
+    std::string major_version_part = match[1];
+    replace_underline_with_dot(major_version_part);
+    const std::string snapshot_part = match[2];
+    return std::format("{} snapshot {}", major_version_part, snapshot_part);
+  }
+  if (boost::regex_search(str, match, pattern_experimental_snapshot)) {
+    std::string major_version_part = match[1];
+    replace_underline_with_dot(major_version_part);
+    const std::string exp_number = match[2];
+    return std::format("{} exp{}", major_version_part, exp_number);
+  }
+  if (boost::regex_search(str, match, pattern_formal)) {
+    std::string major_version_part = match[1];
+    replace_underline_with_dot(major_version_part);
+    return major_version_part;
+  }
+  if (boost::regex_search(str, match, pattern_snapshot)) {
+    const std::string snapshot_part = match[1];
+    return snapshot_part;
+  }
+  if (boost::regex_search(str, match, pattern_combat_test)) {
+    const std::string version_part = match[1];
+    return std::format("Combat test {}", version_part);
+  }
+
+  return str;
 }
 
 MCDataVersion::MCDataVersion_t MCDataVersion::max_supported_version(

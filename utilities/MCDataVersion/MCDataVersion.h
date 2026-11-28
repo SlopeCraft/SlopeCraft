@@ -34,6 +34,8 @@ MCDataVersion_t string_to_data_version(const char* str,
                                        bool* ok = nullptr) noexcept;
 std::string data_version_to_string(MCDataVersion_t v) noexcept;
 
+std::string data_version_to_pretty_string(MCDataVersion_t v) noexcept;
+
 MCDataVersion_t max_supported_version(SCL_gameVersion v) noexcept;
 
 MCDataVersion_t min_supported_version(SCL_gameVersion v) noexcept;
