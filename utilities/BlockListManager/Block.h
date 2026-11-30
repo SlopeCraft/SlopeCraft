@@ -13,7 +13,7 @@ class BlockWidget : public QRadioButton {
 
  public:
   explicit BlockWidget(QWidget* parent, SlopeCraft::mc_block_interface* _blk);
-  ~BlockWidget() = default;
+  ~BlockWidget() override = default;
 
   auto attached_block() const noexcept { return this->block; }
 

@@ -112,8 +112,8 @@ std::expected<size_t, QString> BaseColorWidget::remove_blocks(
 }
 
 constexpr inline bool should_be_disabled(
-    int, SCL_gameVersion block_ver, int num_blocks,
-    SCL_gameVersion selected_ver) noexcept {
+    int, MCDataVersion::MCDataVersion_t block_ver, int num_blocks,
+    MCDataVersion::MCDataVersion_t selected_ver) noexcept {
   if (num_blocks <= 1) {
     return true;
   }
@@ -131,14 +131,12 @@ void BaseColorWidget::finish_blocks() noexcept {
 
   this->select_block_direct(0);
 
-  const SCL_gameVersion v =
-      reinterpret_cast<const BlockListManager*>(this->parent())->version();
+  const auto v =
+      dynamic_cast<const BlockListManager*>(this->parent())->version();
 
   for (int idx = 0; idx < (int)this->blocks.size(); idx++) {
     this->blocks[idx]->setDisabled(should_be_disabled(
-        idx,
-        static_cast<SCL_gameVersion>(
-            this->blocks[idx]->attached_block()->getVersion()),
+        idx, this->blocks[idx]->attached_block()->getDataVersion(),
         this->blocks.size(), v));
   }
 }
@@ -164,23 +162,22 @@ void BaseColorWidget::select_block_soft(int idx) noexcept {
   this->select_block_direct(new_select);
 }
 
-void BaseColorWidget::when_version_updated(SCL_gameVersion v) noexcept {
+void BaseColorWidget::when_version_updated(
+    MCDataVersion::MCDataVersion_t v) noexcept {
   const int new_select = this->prefered_block_idx(v);
 
   this->select_block_direct(new_select);
 
   for (int idx = 0; idx < int(this->blocks.size()); idx++) {
     this->blocks[idx]->setDisabled(should_be_disabled(
-        idx,
-        static_cast<SCL_gameVersion>(
-            this->blocks[idx]->attached_block()->getVersion()),
+        idx, this->blocks[idx]->attached_block()->getDataVersion(),
         this->blocks.size(), v));
   }
   if (this->basecolor == 0) {  // basecolor 0 (air) must be selected
     return;
   }
   const bool is_version_ok =
-      SlopeCraft::SCL_basecolor_version(this->basecolor) <= v;
+      SlopeCraft::SCL_basecolor_dataversion(this->basecolor) <= v;
   this->ui->cb_enable->setChecked(is_version_ok);
   this->ui->cb_enable->setEnabled(is_version_ok);
 }
@@ -195,8 +192,8 @@ int BaseColorWidget::selected_idx() const noexcept {
   return 0;
 }
 
-int BaseColorWidget::prefered_block_idx(int checked_idx,
-                                        SCL_gameVersion ver) const noexcept {
+int BaseColorWidget::prefered_block_idx(
+    int checked_idx, MCDataVersion::MCDataVersion_t ver) const noexcept {
   std::vector<int> scores;
   scores.resize(this->blocks.size());
   assert(checked_idx < (int)scores.size());
@@ -206,8 +203,7 @@ int BaseColorWidget::prefered_block_idx(int checked_idx,
     int& score = scores[idx];
     score = 0;
 
-    const auto blk_ver = static_cast<SCL_gameVersion>(
-        this->blocks[idx]->attached_block()->getVersion());
+    const auto blk_ver = this->blocks[idx]->attached_block()->getDataVersion();
 
     if (blk_ver <= ver) {
       score = 100;

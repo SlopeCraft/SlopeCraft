@@ -49,6 +49,8 @@ SCWind::SCWind(QWidget* parent, const app_config& config_)
         static_cast<int>(this->version_buttons_.size()), 0);
     // initialize minor versions
     this->set_minor_versions(this->selected_version());
+    connect(this->ui->cb_minor_version, &QComboBox::currentIndexChanged, this,
+            &SCWind::when_minor_version_changed);
   }
 
   this->connect_slots();
@@ -72,7 +74,7 @@ SCWind::SCWind(QWidget* parent, const app_config& config_)
   {
     this->ui->blm->setup_basecolors();
     this->ui->blm->set_version_callback(
-        [this]() { return this->selected_version(); });
+        [this]() { return this->selected_data_version(); });
 
     QDir::setCurrent(QCoreApplication::applicationDirPath());
     const QString blocks_dir_path = config.blocks_dir_path;
@@ -360,6 +362,22 @@ SCL_gameVersion SCWind::selected_version() const noexcept {
   return SCL_gameVersion::ANCIENT;
 }
 
+MCDataVersion::MCDataVersion_t SCWind::selected_data_version() const noexcept {
+  const auto selected_dv_opt =
+      [&] -> std::optional<MCDataVersion::MCDataVersion_t> {
+    auto variant = this->ui->cb_minor_version->currentData();
+    bool ok{false};
+    const int dv = variant.toInt(&ok);
+    if (not ok) return std::nullopt;
+    return magic_enum::enum_cast<MCDataVersion::MCDataVersion_t>(dv);
+  }();
+  assert(selected_dv_opt.has_value());
+  if (not selected_dv_opt) {
+    return MCDataVersion::suggested_version(this->selected_version());
+  }
+  return selected_dv_opt.value();
+}
+
 SCL_mapTypes SCWind::selected_type() const noexcept {
   if (this->ui->rb_type_3d->isChecked()) {
     return SCL_mapTypes::Slope;
@@ -579,12 +597,18 @@ void SCWind::when_version_buttons_toggled(bool checked) noexcept {
   if (not checked) {
     return;
   }
+  this->set_minor_versions(this->selected_version());
+
+  this->when_minor_version_changed();
+}
+
+void SCWind::when_minor_version_changed() noexcept {
   this->ui->blm->when_version_updated();
   this->when_blocklist_changed();
 
-  this->set_minor_versions(this->selected_version());
   // When mc version is not 1.20, it must be greater or less than 1.20.5, this
   // checkbox is useless and can be fixed
+#warning "TODO: remove cb_mc_version_geq_1_20_5"
   const bool fix_geq_btn =
       (this->selected_version() not_eq SCL_gameVersion::MC20);
   if (this->selected_version() not_eq SCL_gameVersion::MC20) {

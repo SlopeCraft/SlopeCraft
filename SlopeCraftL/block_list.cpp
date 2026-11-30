@@ -63,7 +63,7 @@ std::pair<uint8_t, mc_block> parse_block(const nlohmann::json& jo) noexcept(
   ret.nameZH = jo.at("nameZH");
   ret.nameEN = jo.at("nameEN");
   ret.imageFilename = jo.at("icon");
-  ret.version = [&]() {
+  ret.version = [&] {
     const auto v_opt =
         MCDataVersion::parse_version_from_njson(jo.at("version"));
     if (not v_opt) {
@@ -76,6 +76,27 @@ std::pair<uint8_t, mc_block> parse_block(const nlohmann::json& jo) noexcept(
     }
     return v_opt.value();
   }();
+  ret.data_version = MCDataVersion::min_supported_version(ret.version);
+  if (jo.contains("dataVersion")) {
+    const int dv_int = jo.at("dataVersion");
+    const auto dv_opt =
+        magic_enum::enum_cast<MCDataVersion::MCDataVersion_t>(dv_int);
+    if (not dv_opt) {
+      throw std::runtime_error{
+        SCLTranslator::tr("无效的数据版本 %1").arg(dv_int).toStdString()};
+    }
+    ret.data_version = dv_opt.value();
+  }
+  // version consistent check
+  if (ret.data_version < MCDataVersion::min_supported_version(ret.version) or
+      ret.data_version > MCDataVersion::max_supported_version(ret.version)) {
+    throw std::runtime_error{
+      SCLTranslator::tr("主版本号%1与数据版本%2不匹配")
+          .arg(MCDataVersion::major_version_to_string(ret.version).c_str())
+          .arg(MCDataVersion::data_version_to_string(ret.data_version))
+          .toStdString()};
+  }
+
   if (jo.contains("idOld")) {
     ret.idOld = jo.at("idOld");
   } else {

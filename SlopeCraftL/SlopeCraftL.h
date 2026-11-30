@@ -113,6 +113,8 @@ class mc_block_interface {
   virtual const char* getId() const noexcept = 0;
   /// first version
   virtual SCL_gameVersion getVersion() const noexcept = 0;
+  /// first data version
+  virtual MCDataVersion::MCDataVersion_t getDataVersion() const noexcept = 0;
   /// id in 1.12
   virtual const char* getIdOld() const noexcept = 0;
   /// if this block needs a glass block under it
@@ -139,6 +141,8 @@ class mc_block_interface {
   virtual void setId(const char*) noexcept = 0;
   /// set first version
   virtual void setVersion(SCL_gameVersion) noexcept = 0;
+  /// set first data version
+  virtual void setDataVersion(MCDataVersion::MCDataVersion_t) noexcept = 0;
   /// set id in 1.12
   virtual void setIdOld(const char*) noexcept = 0;
   /// set if this block needs a glass block under it
@@ -503,6 +507,8 @@ SCL_EXPORT const char* SCL_getSCLVersion();
 SCL_EXPORT const float* SCL_getBasicColorMapPtrs();
 SCL_EXPORT uint8_t SCL_maxBaseColor();
 SCL_EXPORT SCL_gameVersion SCL_basecolor_version(uint8_t basecolor);
+SCL_EXPORT MCDataVersion::MCDataVersion_t SCL_basecolor_dataversion(
+    uint8_t basecolor);
 SCL_EXPORT void SCL_get_base_color_ARGB32(uint32_t dest[64]);
 
 SCL_EXPORT void SCL_get_map_count(size_t image_rows, size_t image_cols,

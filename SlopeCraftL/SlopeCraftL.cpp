@@ -27,6 +27,8 @@ This file is part of SlopeCraft.
 #include <libpng_reader.h>
 
 #include "SlopeCraftL.h"
+
+#include "MCDataVersion.h"
 #include "mc_block.h"
 #include "blocklist.h"
 #include "string_deliver.h"
@@ -105,6 +107,12 @@ SCL_EXPORT SCL_gameVersion SCL_basecolor_version(uint8_t basecolor) {
     return SCL_gameVersion::MC17;
   }
   return SCL_gameVersion::FUTURE;
+}
+
+SCL_EXPORT MCDataVersion::MCDataVersion_t SCL_basecolor_dataversion(
+    uint8_t basecolor) {
+  const auto major = SCL_basecolor_version(basecolor);
+  return MCDataVersion::min_supported_version(major);
 }
 
 SCL_EXPORT uint8_t SCL_maxBaseColor() { return 61; }

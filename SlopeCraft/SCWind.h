@@ -122,6 +122,7 @@ class SCWind : public QMainWindow {
   void when_cvt_pool_selectionChanged() noexcept;
   void when_export_pool_selectionChanged() noexcept;
   void when_version_buttons_toggled(bool) noexcept;
+  void when_minor_version_changed() noexcept;
   void when_type_buttons_toggled(bool) noexcept;
   void when_blocklist_changed() noexcept;
   void when_preset_clicked() noexcept;
@@ -203,6 +204,7 @@ class SCWind : public QMainWindow {
   QProgressBar* current_bar() noexcept;
 
   SCL_gameVersion selected_version() const noexcept;
+  MCDataVersion::MCDataVersion_t selected_data_version() const noexcept;
 
   SCL_mapTypes selected_type() const noexcept;
 

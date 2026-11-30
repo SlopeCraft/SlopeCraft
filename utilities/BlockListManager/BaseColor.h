@@ -42,7 +42,7 @@ class BaseColorWidget : public QGroupBox {
 
   void select_block_soft(int idx) noexcept;
 
-  void when_version_updated(SCL_gameVersion v) noexcept;
+  void when_version_updated(MCDataVersion::MCDataVersion_t v) noexcept;
 
   int selected_idx() const noexcept;
 
@@ -72,9 +72,10 @@ class BaseColorWidget : public QGroupBox {
 
   void select_block_direct(int idx) noexcept;
 
-  int prefered_block_idx(int checked_idx, SCL_gameVersion ver) const noexcept;
+  int prefered_block_idx(int checked_idx,
+                         MCDataVersion::MCDataVersion_t ver) const noexcept;
 
-  int prefered_block_idx(SCL_gameVersion ver) const noexcept {
+  int prefered_block_idx(MCDataVersion::MCDataVersion_t ver) const noexcept {
     return this->prefered_block_idx(this->selected_idx(), ver);
   }
 };

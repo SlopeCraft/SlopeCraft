@@ -73,6 +73,8 @@ class mc_block : public ::SlopeCraft::mc_block_interface {
   Eigen::Array<uint32_t, Eigen::Dynamic, Eigen::Dynamic, Eigen::RowMajor> image;
   version_set needStone{0};
   SCL_gameVersion version{0};
+  MCDataVersion::MCDataVersion_t data_version{
+    MCDataVersion::MCDataVersion_t::Java_1_9};
   bool needGlass{false};
   bool doGlow{false};
   bool endermanPickable{false};
@@ -82,11 +84,14 @@ class mc_block : public ::SlopeCraft::mc_block_interface {
   [[nodiscard]] std::optional<block_detail_info> detail_info(
       SCL_gameVersion current_version) const;
 
-  const char* getId() const noexcept override { return id.data(); };
-  SCL_gameVersion getVersion() const noexcept override { return version; };
-  const char* getIdOld() const noexcept override { return idOld.data(); };
-  bool getNeedGlass() const noexcept override { return needGlass; };
-  bool getDoGlow() const noexcept override { return doGlow; };
+  const char* getId() const noexcept override { return id.data(); }
+  SCL_gameVersion getVersion() const noexcept override { return version; }
+  MCDataVersion::MCDataVersion_t getDataVersion() const noexcept override {
+    return this->data_version;
+  }
+  const char* getIdOld() const noexcept override { return idOld.data(); }
+  bool getNeedGlass() const noexcept override { return needGlass; }
+  bool getDoGlow() const noexcept override { return doGlow; }
   bool getEndermanPickable() const noexcept override {
     return endermanPickable;
   };
@@ -111,17 +116,20 @@ class mc_block : public ::SlopeCraft::mc_block_interface {
     return this->needStone[v];
   }
 
-  void setId(const char* _id) noexcept override { id = _id; };
-  void setVersion(SCL_gameVersion _ver) noexcept override { version = _ver; };
-  void setIdOld(const char* _idOld) noexcept override { idOld = _idOld; };
+  void setId(const char* _id) noexcept override { id = _id; }
+  void setVersion(SCL_gameVersion _ver) noexcept override { version = _ver; }
+  void setDataVersion(MCDataVersion::MCDataVersion_t v) noexcept override {
+    data_version = v;
+  }
+  void setIdOld(const char* _idOld) noexcept override { idOld = _idOld; }
   void setNeedGlass(bool _needGlass) noexcept override {
     needGlass = _needGlass;
-  };
-  void setDoGlow(bool _doGlow) noexcept override { doGlow = _doGlow; };
+  }
+  void setDoGlow(bool _doGlow) noexcept override { doGlow = _doGlow; }
   void setEndermanPickable(bool _enderman) noexcept override {
     endermanPickable = _enderman;
-  };
-  void setBurnable(bool _burn) noexcept override { burnable = _burn; };
+  }
+  void setBurnable(bool _burn) noexcept override { burnable = _burn; }
   void setStackSize(uint8_t stack_size) noexcept override {
     this->stackSize = std::max<uint8_t>(stack_size, 1);
   }

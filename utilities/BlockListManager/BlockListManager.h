@@ -60,7 +60,7 @@ class BlockListManager : public QWidget {
       std::pair<QString, std::unique_ptr<SlopeCraft::block_list_interface,
                                          BlockListDeleter>>>
       blockslists;
-  std::function<SCL_gameVersion()> callback_get_version{nullptr};
+  std::function<MCDataVersion::MCDataVersion_t()> callback_get_version{nullptr};
 
  public:
   explicit BlockListManager(QWidget* parent = nullptr);
@@ -76,11 +76,11 @@ class BlockListManager : public QWidget {
   void finish_blocklist() noexcept;
 
   void set_version_callback(
-      const std::function<SCL_gameVersion()>& cb) noexcept {
+      std::function<MCDataVersion::MCDataVersion_t()>&& cb) noexcept {
     this->callback_get_version = cb;
   }
 
-  SCL_gameVersion version() const noexcept {
+  MCDataVersion::MCDataVersion_t version() const noexcept {
     return this->callback_get_version();
   }
 
