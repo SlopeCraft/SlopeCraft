@@ -1,6 +1,6 @@
 if (${WIN32})
     find_package(Boost
-        OPTIONAL_COMPONENTS multi_array
+        OPTIONAL_COMPONENTS multi_array regex
         CONFIG
     )
 else ()
@@ -41,4 +41,10 @@ if (NOT TARGET Boost::multi_array)
     target_include_directories(boost_fake_target_multi_array INTERFACE ${boost_dir_include})
     add_library(Boost::multi_array ALIAS boost_fake_target_multi_array)
 
+endif ()
+
+if (NOT TARGET Boost::regex)
+    add_library(boost_fake_target_regex INTERFACE)
+    target_include_directories(boost_fake_target_regex INTERFACE ${Boost_INCLUDE_DIRS})
+    add_library(Boost::regex ALIAS boost_fake_target_regex)
 endif ()

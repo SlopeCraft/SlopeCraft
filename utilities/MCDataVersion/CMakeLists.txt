@@ -7,7 +7,7 @@ add_library(MCDataVersion STATIC
 )
 
 find_package(magic_enum REQUIRED CONFIG)
-find_package(Boost COMPONENTS regex REQUIRED CONFIG)
+find_package(Boost REQUIRED CONFIG)
 
 target_link_libraries(MCDataVersion PUBLIC
     magic_enum::magic_enum
