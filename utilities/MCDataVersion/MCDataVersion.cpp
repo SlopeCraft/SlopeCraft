@@ -149,7 +149,7 @@ MCDataVersion::MCDataVersion_t MCDataVersion::max_supported_version(
     case SCL_gameVersion::MC20:
       return MCDataVersion_t::Java_1_20_6;
     case SCL_gameVersion::MC21:
-      return MCDataVersion_t::Java_1_21_1;
+      return MCDataVersion_t::Java_1_21_11;
     case SCL_gameVersion::MC26_1:
       return MCDataVersion_t::Java_26_1_2;
     case SCL_gameVersion::MC26_2:
