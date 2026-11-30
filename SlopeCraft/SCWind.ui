@@ -119,7 +119,15 @@
             <property name="title">
              <string>游戏版本</string>
             </property>
-            <layout class="QGridLayout" name="gl_version_buttons"/>
+            <layout class="QGridLayout" name="gl_version_buttons">
+             <item row="0" column="0">
+              <widget class="QComboBox" name="cb_minor_version">
+               <property name="placeholderText">
+                <string>选择具体版本</string>
+               </property>
+              </widget>
+             </item>
+            </layout>
            </widget>
           </item>
           <item>

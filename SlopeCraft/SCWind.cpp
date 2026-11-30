@@ -41,6 +41,15 @@ SCWind::SCWind(QWidget* parent, const app_config& config_)
 
     this->version_buttons_.emplace_back(btn, version);
   }
+  // sub-version widgets
+  {
+    this->ui->gl_version_buttons->removeWidget(this->ui->cb_minor_version);
+    this->ui->gl_version_buttons->addWidget(
+        this->ui->cb_minor_version,
+        static_cast<int>(this->version_buttons_.size()), 0);
+    // initialize minor versions
+    this->set_minor_versions(this->selected_version());
+  }
 
   this->connect_slots();
   // create translators
@@ -539,6 +548,33 @@ SCWind::export_type SCWind::selected_export_type() const noexcept {
   // return {};
 }
 
+void SCWind::set_minor_versions(SCL_gameVersion major) noexcept {
+  this->ui->cb_minor_version->blockSignals(true);
+  this->ui->cb_minor_version->clear();
+  const auto min_v = MCDataVersion::min_supported_version(major);
+  const auto max_v = MCDataVersion::max_supported_version(major);
+  assert(min_v <= max_v);
+
+  int count = 0;
+  for (auto version :
+       magic_enum::enum_values<MCDataVersion::MCDataVersion_t>()) {
+    if (min_v <= version and version <= max_v) {
+      const auto [version_str_pretty, kind] =
+          MCDataVersion::data_version_to_pretty_string(version);
+      if (kind not_eq MCDataVersion::kind::official) {
+        continue;
+      }
+      const auto str = QString::fromUtf8(version_str_pretty.c_str());
+      auto var = QVariant{static_cast<int>(version)};
+      this->ui->cb_minor_version->addItem(str, var);
+      count++;
+    }
+  }
+  assert(count > 0);
+  this->ui->cb_minor_version->setCurrentIndex(count - 1);
+  this->ui->cb_minor_version->blockSignals(false);
+}
+
 void SCWind::when_version_buttons_toggled(bool checked) noexcept {
   if (not checked) {
     return;
@@ -546,6 +582,7 @@ void SCWind::when_version_buttons_toggled(bool checked) noexcept {
   this->ui->blm->when_version_updated();
   this->when_blocklist_changed();
 
+  this->set_minor_versions(this->selected_version());
   // When mc version is not 1.20, it must be greater or less than 1.20.5, this
   // checkbox is useless and can be fixed
   const bool fix_geq_btn =

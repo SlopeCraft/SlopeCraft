@@ -254,6 +254,8 @@ class SCWind : public QMainWindow {
   // kernel related functions
   void set_colorset() noexcept;
 
+  void set_minor_versions(SCL_gameVersion) noexcept;
+
   void update_button_states() noexcept;
 
   [[nodiscard]] std::unique_ptr<SlopeCraft::converted_image,
