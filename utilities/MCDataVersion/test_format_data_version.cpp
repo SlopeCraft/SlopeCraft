@@ -33,7 +33,7 @@ int main() {
        magic_enum::enum_values<MCDataVersion::MCDataVersion_t>()) {
     const auto val = static_cast<int>(version);
     const auto str_in_code = MCDataVersion::data_version_to_string(version);
-    const auto str_pretty =
+    const auto [str_pretty, _] =
         MCDataVersion::data_version_to_pretty_string(version);
 
     std::println("{}({}): {}", str_in_code, val, str_pretty);

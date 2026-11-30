@@ -50,7 +50,8 @@ std::string MCDataVersion::data_version_to_string(
 
   return std::string{mcdv};
 }
-std::string MCDataVersion::data_version_to_pretty_string(
+std::pair<std::string, MCDataVersion::kind>
+MCDataVersion::data_version_to_pretty_string(
     MCDataVersion::MCDataVersion_t v) noexcept {
   thread_local const boost::regex pattern_release_candidate{
     R"(^Java_([0-9_]+)__rc([0-9]+)$)"};
@@ -75,48 +76,54 @@ std::string MCDataVersion::data_version_to_pretty_string(
   };
 
   if (v == MCDataVersion_t::Java_1_14_3__Combat_Test_) {
-    return "1.14.3 combat test";
+    return {"1.14.3 combat test", kind::combat_test};
   }
 
   if (boost::regex_search(str, match, pattern_release_candidate)) {
     std::string major_version_part = match[1];
     replace_underline_with_dot(major_version_part);
     const std::string rc_number = match[2];
-    return std::format("{} rc{}", major_version_part, rc_number);
+    return {std::format("{} rc{}", major_version_part, rc_number),
+            kind::release_candidate};
   }
   if (boost::regex_search(str, match, pattern_prerelease)) {
     std::string major_version_part = match[1];
     replace_underline_with_dot(major_version_part);
     const std::string pre_number = match[2];
-    return std::format("{} pre{}", major_version_part, pre_number);
+    return {std::format("{} pre{}", major_version_part, pre_number),
+            kind::prerelease};
   }
   if (boost::regex_search(str, match, pattern_snapshot_after_version)) {
     std::string major_version_part = match[1];
     replace_underline_with_dot(major_version_part);
     const std::string snapshot_part = match[2];
-    return std::format("{} snapshot {}", major_version_part, snapshot_part);
+    return {std::format("{} snapshot {}", major_version_part, snapshot_part),
+            kind::snapshot};
   }
   if (boost::regex_search(str, match, pattern_experimental_snapshot)) {
     std::string major_version_part = match[1];
     replace_underline_with_dot(major_version_part);
     const std::string exp_number = match[2];
-    return std::format("{} exp{}", major_version_part, exp_number);
+    return {std::format("{} exp{}", major_version_part, exp_number),
+            kind::experimental_snapshot};
   }
   if (boost::regex_search(str, match, pattern_formal)) {
     std::string major_version_part = match[1];
     replace_underline_with_dot(major_version_part);
-    return major_version_part;
+    return {major_version_part, kind::official};
   }
   if (boost::regex_search(str, match, pattern_snapshot)) {
     const std::string snapshot_part = match[1];
-    return snapshot_part;
+    return {snapshot_part, kind::snapshot};
   }
   if (boost::regex_search(str, match, pattern_combat_test)) {
     const std::string version_part = match[1];
-    return std::format("Combat test {}", version_part);
+    return {std::format("Combat test {}", version_part), kind::combat_test};
   }
 
-  return str;
+  std::unreachable();
+
+  return {str, kind::snapshot};
 }
 
 MCDataVersion::MCDataVersion_t MCDataVersion::max_supported_version(
