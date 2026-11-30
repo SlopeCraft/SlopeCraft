@@ -30,6 +30,7 @@ class converted_image_impl : public converted_image {
 
  private:
   const SCL_gameVersion game_version;
+  const MCDataVersion::MCDataVersion_t data_version;
   const std::shared_ptr<const colorset_allowed_t> colorset;
 
  public:

@@ -47,7 +47,6 @@ struct export_assembled_option {
 
 struct export_map_data_files_option {
   uint32_t begin_index{0};
-  bool version_greater_1_20_5{true};
   std::optional<export_assembled_option> assembled_option{std::nullopt};
 };
 

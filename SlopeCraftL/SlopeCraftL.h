@@ -260,15 +260,13 @@ struct map_data_file_give_command_options {
   int begin_index{0};
   uint8_t stack_count{1};  /// <- Stack count of filed_map
   bool set_name_as_index{true};
-  bool after_1_12{false};
-  bool after_1_20_5{false};
+  [[deprecated]] bool after_1_12{false};
 };
 
 struct assembled_maps_options {
   SCL_item_frame_variant frame_variant{SCL_item_frame_variant::common};
   SCL_map_facing map_facing{SCL_map_facing::wall_north};
   SCL_gameVersion mc_version{SCL_gameVersion::MC19};
-  bool after_1_20_5{false};
   bool fixed_frame{true};
   bool invisible_frame{true};
   int begin_index{0};
@@ -388,6 +386,8 @@ class color_table {
   [[nodiscard]] virtual bool generate_test_schematic(
       const char* filename,
       const test_blocklist_options& option) const noexcept = 0;
+  [[nodiscard]] virtual ::MCDataVersion::MCDataVersion_t mc_data_version()
+      const noexcept = 0;
 };
 
 class converted_image {
@@ -470,6 +470,8 @@ struct color_table_create_info {
   bool basecolor_allow_LUT[64];
   const mc_block_interface* blocks[64];
   ui_callbacks ui;
+  // Added in 5.6.0
+  ::MCDataVersion::MCDataVersion_t mc_data_version;
 };
 
 [[nodiscard]] SCL_EXPORT color_table* SCL_create_color_table(

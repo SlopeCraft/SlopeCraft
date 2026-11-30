@@ -28,15 +28,18 @@ struct app_config {
 
 struct colortable_settings {
   colortable_settings() = delete;
-  colortable_settings(const selection& s, SCL_mapTypes t, SCL_gameVersion v)
-      : selection_{s}, map_type{t}, version{v} {}
+  colortable_settings(const selection& s, SCL_mapTypes t, SCL_gameVersion v,
+                      MCDataVersion::MCDataVersion_t dv)
+      : selection_{s}, map_type{t}, version{v}, data_version{dv} {}
 
-  colortable_settings(selection&& s, SCL_mapTypes t, SCL_gameVersion v)
-      : selection_{std::move(s)}, map_type{t}, version{v} {}
+  colortable_settings(selection&& s, SCL_mapTypes t, SCL_gameVersion v,
+                      MCDataVersion::MCDataVersion_t dv)
+      : selection_{std::move(s)}, map_type{t}, version{v}, data_version{dv} {}
 
   selection selection_;
   SCL_mapTypes map_type;
   SCL_gameVersion version;
+  MCDataVersion::MCDataVersion_t data_version;
 
   [[nodiscard]] bool operator==(const colortable_settings& b) const noexcept {
     if (this->selection_ not_eq b.selection_) {
@@ -48,6 +51,9 @@ struct colortable_settings {
     if (this->version not_eq b.version) {
       return false;
     }
+    if (this->data_version not_eq b.data_version) {
+      return false;
+    }
     return true;
   }
 };
@@ -56,7 +62,9 @@ template <>
 struct std::hash<colortable_settings> {
   uint64_t operator()(const colortable_settings& s) const noexcept {
     return std::hash<selection>{}(s.selection_) xor
-           static_cast<int>(s.map_type) xor (static_cast<int>(s.version) << 4);
+           static_cast<int>(s.map_type) xor
+           (static_cast<int>(s.version) << 4) xor
+           (static_cast<int>(s.data_version) << 12);
   }
 };
 

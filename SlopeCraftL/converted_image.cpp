@@ -27,6 +27,7 @@
 converted_image_impl::converted_image_impl(const color_table_impl& table)
     : converter{*SlopeCraft::basic_colorset, *table.allowed},
       game_version{table.mc_version()},
+      data_version{table.mc_data_version()},
       colorset{table.allowed} {}
 
 converted_image* color_table_impl::convert_image(
@@ -421,7 +422,8 @@ nbt::tag_compound& get_or_setup_field(nbt::tag_compound& parent,
 // merged into one chest item
 nbt::tag_compound merge_with_chest(
     boost::multi_array<nbt::tag_compound, 2> item_matrix,
-    const map_data_file_give_command_options& option) noexcept {
+    const map_data_file_give_command_options& option,
+    MCDataVersion::MCDataVersion_t data_version) noexcept {
   const int new_rows =
       std::ceil(static_cast<float>(item_matrix.shape()[0]) / chest_rows);
   const int new_cols =
@@ -447,7 +449,7 @@ nbt::tag_compound merge_with_chest(
             continue;
           }
           const int8_t slot = chest_index_to_slot(r_offset, c_offset);
-          if (not option.after_1_20_5) {
+          if (data_version <= MCDataVersion::MCDataVersion_t::Java_1_20_5) {
             // set slot
             cur_item.emplace<nbt::tag_byte>("Slot", slot);
             item_list.emplace_back<nbt::tag_compound>(std::move(cur_item));
@@ -462,12 +464,12 @@ nbt::tag_compound merge_with_chest(
 
       nbt::tag_compound chest_item;
       chest_item.emplace<nbt::tag_string>("id", "minecraft:chest");
-      if (not option.after_1_20_5) {
+      if (data_version <= MCDataVersion::MCDataVersion_t::Java_1_20_5) {
         chest_item.emplace<nbt::tag_byte>("Count", 1);
       } else {
         chest_item.emplace<nbt::tag_int>("count", 1);
       }
-      if (not option.after_1_20_5) {
+      if (data_version <= MCDataVersion::MCDataVersion_t::Java_1_20_5) {
         nbt::tag_compound blk_entity_tag;
         blk_entity_tag.emplace<nbt::tag_list>("Items", std::move(item_list));
         get_or_setup_field(chest_item, "tag")
@@ -487,7 +489,7 @@ nbt::tag_compound merge_with_chest(
     return merged_chests[0][0];
   }
 
-  return merge_with_chest(std::move(merged_chests), option);
+  return merge_with_chest(std::move(merged_chests), option, data_version);
 }
 
 bool converted_image_impl::get_map_command(
@@ -509,6 +511,9 @@ bool converted_image_impl::get_map_command(
     return false;
   }
 
+  const bool leq_1_20_5 =
+      data_version <= MCDataVersion::MCDataVersion_t::Java_1_20_5;
+
   auto item_of_location = [&](int r, int c) -> nbt::tag_compound {
     assert(r >= 0 and r < map_rows);
     assert(c >= 0 and c < map_cols);
@@ -523,7 +528,7 @@ bool converted_image_impl::get_map_command(
     nbt::tag_compound tag;
     result.emplace<nbt::tag_string>("id", "minecraft:filled_map");
     // set up item name
-    if (option.set_name_as_index and not option.after_1_20_5) {
+    if (option.set_name_as_index and leq_1_20_5) {
       nbt::tag_compound display;
       display.emplace<nbt::tag_string>("Name",
                                        nbt::tag_string{std::move(name)});
@@ -536,7 +541,7 @@ bool converted_image_impl::get_map_command(
       result.emplace<nbt::tag_compound>("tag", std::move(tag));
       return result;
     }
-    if (not option.after_1_20_5) {
+    if (leq_1_20_5) {
       result.emplace<nbt::tag_byte>("Count", option.stack_count);
       tag.emplace<nbt::tag_int>("map", index);
       result.emplace<nbt::tag_compound>("tag", std::move(tag));
@@ -564,7 +569,7 @@ bool converted_image_impl::get_map_command(
         maps[r][c] = item_of_location(r, c);
       }
     }
-    chest_all_in_one = merge_with_chest(std::move(maps), option);
+    chest_all_in_one = merge_with_chest(std::move(maps), option, data_version);
   }
 
   const std::string item_id =
@@ -576,7 +581,7 @@ bool converted_image_impl::get_map_command(
   std::ostringstream oss;
   {
     sNBT::sNBT_format_visitor formatter{oss};
-    if (not option.after_1_20_5) {
+    if (leq_1_20_5) {
       chest_all_in_one.at("tag").as<nbt::tag_compound>().accept(formatter);
     } else {
       const nbt::tag_compound& components =
@@ -686,17 +691,6 @@ mc_schem::unique_schematic converted_image_impl::assembled_maps(
     return s;
   }();
 
-  const MCDataVersion::MCDataVersion_t data_version = [option]() {
-    if (option.mc_version == SCL_gameVersion::MC20) {
-      if (not option.after_1_20_5) {
-        return MCDataVersion::MCDataVersion_t::Java_1_20_4;
-      }
-      return MCDataVersion::MCDataVersion_t::Java_1_20_5;
-    } else {
-      return MCDataVersion::suggested_version(option.mc_version);
-    }
-  }();
-
   auto region = mc_schem::region::create(shape[0], shape[1], shape[2]);
   {
     auto air = mc_schem::block::create(mc_schem::common_block::air);
@@ -760,7 +754,7 @@ mc_schem::unique_schematic converted_image_impl::assembled_maps(
         map_entity->item_ = std::move(map_item);
       }
 
-      auto nbt = map_entity->dump(data_version);
+      auto nbt = map_entity->dump(this->data_version);
       auto buffer = dump_compound_to_bytes(nbt);
       auto rs_nbt = mc_schem::nbt_hashmap::create_from_binary(std::span{
         reinterpret_cast<const uint8_t*>(buffer.data()), buffer.size()});
@@ -784,7 +778,7 @@ mc_schem::unique_schematic converted_image_impl::assembled_maps(
   auto schem = mc_schem::schematic::create();
   schem->append_region(std::move(region));
   {
-    const auto dv = static_cast<int32_t>(data_version);
+    const auto dv = static_cast<int32_t>(this->data_version);
     auto md_res = mc_schem::metadata_ir::create(dv);
     if (not md_res) {
       throw std::runtime_error{

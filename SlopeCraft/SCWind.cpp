@@ -179,8 +179,6 @@ SCWind::SCWind(QWidget* parent, const app_config& config_)
             &SCWind::when_data_file_command_changed);
     connect(this->ui->sb_file_start_idx, &QSpinBox::valueChanged, this,
             &SCWind::when_data_file_command_changed);
-    connect(this->ui->cb_mc_version_geq_1_20_5, &QCheckBox::clicked, this,
-            &SCWind::when_data_file_command_changed);
   }
 
   for (QRadioButton* rbp : this->export_type_buttons()) {
@@ -243,6 +241,7 @@ SlopeCraft::color_table* SCWind::current_color_table() noexcept {
     this->ui->blm->current_selection(),
     this->selected_type(),
     this->selected_version(),
+    this->selected_data_version(),
   };
   {
     auto find = this->color_tables.find(settings);
@@ -258,6 +257,7 @@ SlopeCraft::color_table* SCWind::current_color_table() noexcept {
     SlopeCraft::color_table_create_info ci;
     ci.map_type = this->selected_type();
     ci.mc_version = this->selected_version();
+    ci.mc_data_version = this->selected_data_version();
     for (size_t i = 0; i < 64; i++) {
       ci.blocks[i] = b[i];
       ci.basecolor_allow_LUT[i] = a[i];
@@ -605,17 +605,6 @@ void SCWind::when_version_buttons_toggled(bool checked) noexcept {
 void SCWind::when_minor_version_changed() noexcept {
   this->ui->blm->when_version_updated();
   this->when_blocklist_changed();
-
-  // When mc version is not 1.20, it must be greater or less than 1.20.5, this
-  // checkbox is useless and can be fixed
-#warning "TODO: remove cb_mc_version_geq_1_20_5"
-  const bool fix_geq_btn =
-      (this->selected_version() not_eq SCL_gameVersion::MC20);
-  if (this->selected_version() not_eq SCL_gameVersion::MC20) {
-    this->ui->cb_mc_version_geq_1_20_5->setChecked(this->selected_version() >
-                                                   SCL_gameVersion::MC20);
-  }
-  this->ui->cb_mc_version_geq_1_20_5->setDisabled(fix_geq_btn);
 }
 
 void SCWind::when_type_buttons_toggled(bool checked) noexcept {
@@ -1011,18 +1000,11 @@ std::expected<QString, QString> SCWind::get_command(
           buf->append(temp);
         },
   };
-  bool after_1_20_5;
-  if (this->selected_version() not_eq SCL_gameVersion::MC20) {
-    after_1_20_5 = true;
-  } else {
-    after_1_20_5 = this->ui->cb_mc_version_geq_1_20_5->isChecked();
-  }
 
   SlopeCraft::map_data_file_give_command_options opt{};
   opt.destination = &os;
   opt.begin_index = begin_idx;
   opt.after_1_12 = (this->selected_version() > SCL_gameVersion::MC12);
-  opt.after_1_20_5 = after_1_20_5;
   const bool ok = cvted.get_map_command(opt);
   if (!ok) {
     return std::unexpected(tr("生成命令失败：\n%1").arg(command));
@@ -1333,7 +1315,6 @@ SlopeCraft::assembled_maps_options SCWind::current_assembled_maps_option()
   option.frame_variant = this->ui->cb_glowing_item_frame->isChecked()
                              ? SCL_item_frame_variant::glowing
                              : SCL_item_frame_variant::common;
-  option.after_1_20_5 = this->ui->cb_mc_version_geq_1_20_5->isChecked();
   option.fixed_frame = this->ui->cb_fixed_frame->isChecked();
   option.invisible_frame = this->ui->cb_invisible_frame->isChecked();
   option.map_facing =

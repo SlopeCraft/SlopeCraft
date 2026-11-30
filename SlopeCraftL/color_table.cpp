@@ -20,6 +20,7 @@ std::optional<color_table_impl> color_table_impl::create(
     const color_table_create_info& args) noexcept {
   color_table_impl result;
   result.mc_version_ = args.mc_version;
+  result.mc_data_version_ = args.mc_data_version;
   result.map_type_ = args.map_type;
   {
     colorset_allowed_t a;

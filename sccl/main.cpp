@@ -55,7 +55,7 @@ template <class E>
 
 int main(int argc, char** argv) {
   QCoreApplication qapp{argc, argv};
-
+#warning "TODO: input data version from command line"
   inputs input;
   CLI::App app;
   app.set_version_flag("--version,-v", SC_VERSION_STR);
@@ -194,11 +194,6 @@ int main(int argc, char** argv) {
       ->add_option("--begin-index", emdfo.begin_index, "Begin index of maps")
       ->default_val(emdfo.begin_index)
       ->check(CLI::NonNegativeNumber);
-  cmd_data_files
-      ->add_flag("--version-greater-than-MC-1-20-5",
-                 emdfo.version_greater_1_20_5,
-                 "Whether version >= 1.20.5. Only valid for 1.20.x")
-      ->default_val(emdfo.version_greater_1_20_5);
   ////////////////////////////////////////
   export_assembled_option eao{};
   auto cmd_assembled = cmd_data_files->add_subcommand(

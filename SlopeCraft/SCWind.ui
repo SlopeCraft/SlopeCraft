@@ -298,7 +298,7 @@
             <rect>
              <x>0</x>
              <y>0</y>
-             <width>734</width>
+             <width>719</width>
              <height>600</height>
             </rect>
            </property>
@@ -1457,17 +1457,7 @@
               <property name="topMargin">
                <number>20</number>
               </property>
-              <item row="1" column="4">
-               <widget class="QPushButton" name="pb_export_data_command">
-                <property name="whatsThis">
-                 <string>导出批量获得地图物品的命令（txt）</string>
-                </property>
-                <property name="text">
-                 <string>导出命令</string>
-                </property>
-               </widget>
-              </item>
-              <item row="1" column="0">
+              <item row="0" column="3">
                <widget class="QCheckBox" name="cb_fixed_frame">
                 <property name="whatsThis">
                  <string>生存模式不可破坏展示框；移除它依附的方块，展示框也不会消失。</string>
@@ -1477,6 +1467,19 @@
                 </property>
                 <property name="checked">
                  <bool>true</bool>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="1">
+               <widget class="QComboBox" name="cb_map_direction">
+                <property name="whatsThis">
+                 <string>地图画可依附于方块的侧面、顶面和底面</string>
+                </property>
+                <property name="maxVisibleItems">
+                 <number>13</number>
+                </property>
+                <property name="placeholderText">
+                 <string>地图画方向</string>
                 </property>
                </widget>
               </item>
@@ -1493,26 +1496,6 @@
                 </property>
                </spacer>
               </item>
-              <item row="0" column="0">
-               <widget class="QCheckBox" name="cb_mc_version_geq_1_20_5">
-                <property name="whatsThis">
-                 <string>1.20.5后，物品格式发生重大改变</string>
-                </property>
-                <property name="text">
-                 <string>MC版本≥1.20.5+</string>
-                </property>
-               </widget>
-              </item>
-              <item row="0" column="2">
-               <widget class="QCheckBox" name="cb_glowing_item_frame">
-                <property name="whatsThis">
-                 <string>采用荧光物品显示框</string>
-                </property>
-                <property name="text">
-                 <string>荧光物品显示框</string>
-                </property>
-               </widget>
-              </item>
               <item row="1" column="5">
                <widget class="QPushButton" name="pb_export_data_vanilla_structure">
                 <property name="whatsThis">
@@ -1520,39 +1503,6 @@
                 </property>
                 <property name="text">
                  <string>导出组装的地图画</string>
-                </property>
-               </widget>
-              </item>
-              <item row="1" column="6">
-               <widget class="QPushButton" name="pb_export_file">
-                <property name="whatsThis">
-                 <string>导出map_i.dat的地图数据文件</string>
-                </property>
-                <property name="text">
-                 <string>导出地图文件</string>
-                </property>
-               </widget>
-              </item>
-              <item row="0" column="1">
-               <widget class="QCheckBox" name="cb_invisible_frame">
-                <property name="whatsThis">
-                 <string>展示框背景将不可见</string>
-                </property>
-                <property name="text">
-                 <string>展示框透明</string>
-                </property>
-               </widget>
-              </item>
-              <item row="1" column="1">
-               <widget class="QComboBox" name="cb_map_direction">
-                <property name="whatsThis">
-                 <string>地图画可依附于方块的侧面、顶面和底面</string>
-                </property>
-                <property name="maxVisibleItems">
-                 <number>13</number>
-                </property>
-                <property name="placeholderText">
-                 <string>地图画方向</string>
                 </property>
                </widget>
               </item>
@@ -1574,6 +1524,46 @@
                   <string>导出结构方块文件</string>
                  </property>
                 </item>
+               </widget>
+              </item>
+              <item row="1" column="6">
+               <widget class="QPushButton" name="pb_export_file">
+                <property name="whatsThis">
+                 <string>导出map_i.dat的地图数据文件</string>
+                </property>
+                <property name="text">
+                 <string>导出地图文件</string>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="2">
+               <widget class="QCheckBox" name="cb_glowing_item_frame">
+                <property name="whatsThis">
+                 <string>采用荧光物品显示框</string>
+                </property>
+                <property name="text">
+                 <string>荧光物品显示框</string>
+                </property>
+               </widget>
+              </item>
+              <item row="1" column="4">
+               <widget class="QPushButton" name="pb_export_data_command">
+                <property name="whatsThis">
+                 <string>导出批量获得地图物品的命令（txt）</string>
+                </property>
+                <property name="text">
+                 <string>导出命令</string>
+                </property>
+               </widget>
+              </item>
+              <item row="0" column="1">
+               <widget class="QCheckBox" name="cb_invisible_frame">
+                <property name="whatsThis">
+                 <string>展示框背景将不可见</string>
+                </property>
+                <property name="text">
+                 <string>展示框透明</string>
+                </property>
                </widget>
               </item>
              </layout>

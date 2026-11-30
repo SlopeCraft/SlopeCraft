@@ -365,7 +365,6 @@ void run(const inputs& task, bool build_dir_mode) {
                                                : SCL_item_frame_variant::common;
           amo.map_facing = ao.map_facing;
           amo.mc_version = task.version;
-          amo.after_1_20_5 = mdfo.version_greater_1_20_5;
           amo.fixed_frame = ao.frame_fixed;
           amo.invisible_frame = ao.frame_transparent;
           amo.begin_index = map_idx_counter;

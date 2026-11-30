@@ -26,6 +26,7 @@ class color_table_impl : public SlopeCraft::color_table {
   std::shared_ptr<colorset_allowed_t> allowed{new colorset_allowed_t};
   SCL_mapTypes map_type_;
   SCL_gameVersion mc_version_;
+  MCDataVersion::MCDataVersion_t mc_data_version_;
   std::array<mc_block, 64> blocks;
 
   color_map_ptrs colors() const noexcept final {
@@ -40,6 +41,10 @@ class color_table_impl : public SlopeCraft::color_table {
 
   SCL_gameVersion mc_version() const noexcept final {
     return this->mc_version_;
+  }
+
+  MCDataVersion::MCDataVersion_t mc_data_version() const noexcept final {
+    return this->mc_data_version_;
   }
 
   size_t num_blocks() const noexcept final { return this->blocks.size(); }
