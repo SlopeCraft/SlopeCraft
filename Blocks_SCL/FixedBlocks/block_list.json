@@ -203,7 +203,8 @@
     "nameZH": "苍白橡树树叶",
     "nameEN": "Pale oak leaves",
     "icon": "pale_oak_leaves.png",
-    "version": "MC21"
+    "version": "MC21",
+    "dataVersion": 4189
   },
   {
     "baseColor": 7,
@@ -459,7 +460,8 @@
     "nameEN": "pale oak plank",
     "icon": "pale_oak_planks.png",
     "version": "MC21",
-    "burnable": true
+    "burnable": true,
+    "dataVersion": 4189
   },
   {
     "baseColor": 14,
@@ -468,7 +470,8 @@
     "nameEN": "Pale oak slab",
     "icon": "pale_oak_slab.png",
     "version": "MC21",
-    "burnable": true
+    "burnable": true,
+    "dataVersion": 4189
   },
   {
     "baseColor": 15,
@@ -984,7 +987,8 @@
     "nameEN": "Pale moss block",
     "icon": "pale_moss_block.png",
     "version": "MC21",
-    "endermanPickable": true
+    "endermanPickable": true,
+    "dataVersion": 4189
   },
   {
     "baseColor": 22,
@@ -1662,7 +1666,8 @@
     "nameZH": "树脂块",
     "nameEN": "Resin block",
     "icon": "block_of_resin.png",
-    "version": "MC21"
+    "version": "MC21",
+    "dataVersion": 4189
   },
   {
     "baseColor": 37,
@@ -1670,7 +1675,8 @@
     "nameZH": "树脂砖",
     "nameEN": "Resin brick",
     "icon": "resin_bricks.png",
-    "version": "MC21"
+    "version": "MC21",
+    "dataVersion": 4189
   },
   {
     "baseColor": 38,
