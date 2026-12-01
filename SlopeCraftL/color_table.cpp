@@ -18,6 +18,34 @@ using mc_schem::unwrap;
 
 std::optional<color_table_impl> color_table_impl::create(
     const color_table_create_info& args) noexcept {
+  // check for versions
+  if (args.mc_version == SCL_gameVersion::ANCIENT or
+      args.mc_version == SCL_gameVersion::FUTURE) {
+    const auto msg =
+        SCLTranslator::tr("游戏版本 %1 无效")
+            .arg(
+                MCDataVersion::major_version_to_string(args.mc_version).c_str())
+            .toStdString();
+    args.ui.report_error(SCL_errorFlag::UNKNOWN_MAJOR_GAME_VERSION,
+                         msg.c_str());
+    return std::nullopt;
+  }
+  if (not MCDataVersion::is_data_version_suitable(args.mc_version,
+                                                  args.mc_data_version)) {
+    const auto [dv_str, _] =
+        MCDataVersion::data_version_to_pretty_string(args.mc_data_version);
+    const auto v_str = MCDataVersion::major_version_to_string(args.mc_version);
+    const auto msg = SCLTranslator::tr("数据版本\"%1\"(%2)与主版本 %3 不一致")
+                         .arg(dv_str.c_str())
+                         .arg(static_cast<int>(args.mc_version))
+                         .arg(v_str.c_str())
+                         .toStdString();
+    args.ui.report_error(
+        SCL_errorFlag::DATA_VERSION_INCOMPATIBLE_WITH_MAJOR_GAME_VERSION,
+        msg.c_str());
+    return std::nullopt;
+  }
+
   color_table_impl result;
   result.mc_version_ = args.mc_version;
   result.mc_data_version_ = args.mc_data_version;

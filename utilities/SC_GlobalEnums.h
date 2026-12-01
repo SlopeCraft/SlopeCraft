@@ -894,6 +894,8 @@ enum class SCL_errorFlag : int {
   EXPORT_SCHEM_HAS_INVALID_ENTITY = 0x13,
 
   MC_SCHEM_ERROR = 0x14,
+  /// Data version is not consistent with major game version
+  DATA_VERSION_INCOMPATIBLE_WITH_MAJOR_GAME_VERSION = 0x15,
 };
 
 enum class SCL_workStatus : int {

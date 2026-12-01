@@ -40,21 +40,28 @@ enum class kind : uint8_t {
   combat_test,
 };
 
-MCDataVersion_t string_to_data_version(const char* str,
-                                       bool* ok = nullptr) noexcept;
-std::string data_version_to_string(MCDataVersion_t v) noexcept;
+[[nodiscard]] MCDataVersion_t string_to_data_version(
+    const char* str, bool* ok = nullptr) noexcept;
+[[nodiscard]] std::string data_version_to_string(MCDataVersion_t v) noexcept;
 
-std::pair<std::string, kind> data_version_to_pretty_string(
+[[nodiscard]] std::pair<std::string, kind> data_version_to_pretty_string(
     MCDataVersion_t v) noexcept;
 
-MCDataVersion_t max_supported_version(SCL_gameVersion v) noexcept;
+[[nodiscard]] MCDataVersion_t max_supported_version(SCL_gameVersion v) noexcept;
 
-MCDataVersion_t min_supported_version(SCL_gameVersion v) noexcept;
+[[nodiscard]] MCDataVersion_t min_supported_version(SCL_gameVersion v) noexcept;
 
-MCDataVersion_t suggested_version(SCL_gameVersion v) noexcept;
+[[nodiscard]] MCDataVersion_t suggested_version(SCL_gameVersion v) noexcept;
 
-inline bool is_data_version_suitable(SCL_gameVersion v,
-                                     MCDataVersion_t dv) noexcept {
+// Returns whether major version and data version is compatible. `loose` means
+// no check for ANCIENT and FUTURE
+[[nodiscard]] inline bool is_data_version_suitable(
+    SCL_gameVersion v, MCDataVersion_t dv, bool loose = false) noexcept {
+  if (loose) {
+    if (v == SCL_gameVersion::ANCIENT or v == SCL_gameVersion::FUTURE)
+      return true;
+  }
+
   if (dv < min_supported_version(v) || dv > max_supported_version(v)) {
     return false;
   }
@@ -62,9 +69,9 @@ inline bool is_data_version_suitable(SCL_gameVersion v,
   return true;
 }
 
-std::vector<SCL_gameVersion> valid_major_versions() noexcept;
+[[nodiscard]] std::vector<SCL_gameVersion> valid_major_versions() noexcept;
 
-std::string major_version_to_string(SCL_gameVersion v) noexcept;
+[[nodiscard]] std::string major_version_to_string(SCL_gameVersion v) noexcept;
 
 }  // namespace MCDataVersion
 #endif  // SLOPECRAFT_UTILITIES_MCDATAVERSION_H

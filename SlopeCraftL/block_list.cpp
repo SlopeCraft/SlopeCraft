@@ -88,8 +88,8 @@ std::pair<uint8_t, mc_block> parse_block(const nlohmann::json& jo) noexcept(
     ret.data_version = dv_opt.value();
   }
   // version consistent check
-  if (ret.data_version < MCDataVersion::min_supported_version(ret.version) or
-      ret.data_version > MCDataVersion::max_supported_version(ret.version)) {
+  if (not MCDataVersion::is_data_version_suitable(ret.version, ret.data_version,
+                                                  true)) {
     throw std::runtime_error{
       SCLTranslator::tr("主版本号%1与数据版本%2不匹配")
           .arg(MCDataVersion::major_version_to_string(ret.version).c_str())

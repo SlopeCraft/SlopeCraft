@@ -282,8 +282,7 @@ int main(int argc, char** argv) {
       }
       const auto dv = dv_opt.value();
       const auto [str, _] = MCDataVersion::data_version_to_pretty_string(dv);
-      if (dv < MCDataVersion::min_supported_version(input.version) or
-          dv > MCDataVersion::max_supported_version(input.version)) {
+      if (not MCDataVersion::is_data_version_suitable(input.version, dv)) {
         std::println(
             std::cerr,
             "Data version {} ({}) is not compatible with major version {}", str,
