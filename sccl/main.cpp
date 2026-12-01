@@ -18,6 +18,8 @@
     Contact with me:
     github:https://github.com/SlopeCraft/SlopeCraft
 */
+#include "MCDataVersion.h"
+
 #include <cstdint>
 #include <cstddef>
 #include <filesystem>
@@ -55,7 +57,6 @@ template <class E>
 
 int main(int argc, char** argv) {
   QCoreApplication qapp{argc, argv};
-#warning "TODO: input data version from command line"
   inputs input;
   CLI::App app;
   app.set_version_flag("--version,-v", SC_VERSION_STR);
@@ -78,10 +79,15 @@ int main(int argc, char** argv) {
   const std::string group_color{"Color"};
   const auto SCL_exclude_versions = {SCL_gameVersion::ANCIENT,
                                      SCL_gameVersion::FUTURE};
-  app.add_option("--mcver", input.version, "MC version")
+  app.add_option("--mcver", input.version, "MC major version")
       ->transform(CLI::CheckedTransformer{
         enum_mapping<SCL_gameVersion>(SCL_exclude_versions)})
       ->required()
+      ->group(group_color);
+  int data_version_int{0};
+  app.add_option("--data-version", data_version_int,
+                 "Data version. 0 will select latest data version from mcver")
+      ->default_val(0)
       ->group(group_color);
   app.add_option("--map-type", input.map_type, "Map type string")
       ->transform(CLI::CheckedTransformer{enum_mapping<SCL_mapTypes>()})
@@ -257,6 +263,38 @@ int main(int argc, char** argv) {
 
   //////////////////////////////////////////////////////////////////////////////
   CLI11_PARSE(app, argc, argv);
+  // process data version
+  {
+    const auto data_version = [&] {
+      if (data_version_int <= 0) {
+        const auto dv = MCDataVersion::max_supported_version(input.version);
+        const auto [str, _] = MCDataVersion::data_version_to_pretty_string(dv);
+        std::println(std::cout, "Selecting data version {} ({})", str,
+                     static_cast<int>(dv));
+        return dv;
+      }
+
+      const auto dv_opt = magic_enum::enum_cast<MCDataVersion::MCDataVersion_t>(
+          data_version_int);
+      if (not dv_opt.has_value()) {
+        std::println(std::cerr, "Invalid data version {}", data_version_int);
+        exit(1);
+      }
+      const auto dv = dv_opt.value();
+      const auto [str, _] = MCDataVersion::data_version_to_pretty_string(dv);
+      if (dv < MCDataVersion::min_supported_version(input.version) or
+          dv > MCDataVersion::max_supported_version(input.version)) {
+        std::println(
+            std::cerr,
+            "Data version {} ({}) is not compatible with major version {}", str,
+            static_cast<int>(dv),
+            MCDataVersion::major_version_to_string(input.version));
+        exit(1);
+      }
+      return dv;
+    }();
+    input.data_version = data_version;
+  }
 
   if (cmd_converted_image->count() > 0) {
     input.converted_image_option = std::move(ecio);

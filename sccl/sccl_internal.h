@@ -75,6 +75,7 @@ struct inputs {
   uint32_t num_threads{0};
   // colors
   SCL_gameVersion version;
+  MCDataVersion::MCDataVersion_t data_version;
   SCL_mapTypes map_type{SCL_mapTypes::Slope};
   SCL_convertAlgo algo{SCL_convertAlgo::RGB_Better};
   bool dither{false};

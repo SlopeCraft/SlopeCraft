@@ -217,6 +217,7 @@ void run(const inputs& task, bool build_dir_mode) {
     color_table_create_info ctci{};
     ctci.map_type = task.map_type;
     ctci.mc_version = task.version;
+    ctci.mc_data_version = task.data_version;
     std::ranges::fill(ctci.blocks, nullptr);
     std::ranges::fill(ctci.basecolor_allow_LUT, false);
     for (size_t basecolor = 0; basecolor < 64; basecolor++) {
