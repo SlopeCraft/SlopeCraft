@@ -260,7 +260,6 @@ struct map_data_file_give_command_options {
   int begin_index{0};
   uint8_t stack_count{1};  /// <- Stack count of filed_map
   bool set_name_as_index{true};
-  [[deprecated]] bool after_1_12{false};
 };
 
 struct assembled_maps_options {

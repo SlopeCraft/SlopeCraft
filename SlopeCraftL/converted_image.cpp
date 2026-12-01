@@ -535,7 +535,7 @@ bool converted_image_impl::get_map_command(
       tag.emplace<nbt::tag_compound>("display", std::move(display));
     }
     // set up item properties
-    if (not option.after_1_12) {
+    if (game_version > SCL_gameVersion::MC12) {
       result.emplace<nbt::tag_byte>("Count", option.stack_count);
       result.emplace<nbt::tag_int>("Damage", index);
       result.emplace<nbt::tag_compound>("tag", std::move(tag));
@@ -807,9 +807,6 @@ bool converted_image_impl::export_assembled_maps_litematic(
     {
       auto md = schem->metadata();
       md->set_name(export_opt.litename_utf8);
-#warning \
-    "TODO: this patch is temporary. 1.20.4 is different from 1.20.5, set subversion from UI is the right way."
-      md->set_litematica_version(std::min(md->litematica_version(), 6));
     }
     schem->get_region(0)->set_name(export_opt.region_name_utf8);
 

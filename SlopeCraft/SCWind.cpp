@@ -1004,7 +1004,6 @@ std::expected<QString, QString> SCWind::get_command(
   SlopeCraft::map_data_file_give_command_options opt{};
   opt.destination = &os;
   opt.begin_index = begin_idx;
-  opt.after_1_12 = (this->selected_version() > SCL_gameVersion::MC12);
   const bool ok = cvted.get_map_command(opt);
   if (!ok) {
     return std::unexpected(tr("生成命令失败：\n%1").arg(command));
